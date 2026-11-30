@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="92.16" fill="#1565C0"/>
+  <text x="256" y="332.8" font-size="266.24" text-anchor="middle" fill="white" font-family="Arial">🖨️</text>
+  <text x="256" y="450.56" font-size="61.44" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-family="Arial" font-weight="bold">PRINT</text>
+</svg>
