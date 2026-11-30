@@ -6,144 +6,154 @@
 <meta name="theme-color" content="#1565C0"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-title" content="Print"/>
-<title>🖨️ Brother Print App</title>
+<meta name="apple-mobile-web-app-title" content="Brother Print"/>
+<title>🖨️ Brother DCP-B7500D Print App</title>
 <link rel="manifest" href="./manifest.json"/>
 <link rel="icon" href="./icons/icon-192.png"/>
 <link rel="apple-touch-icon" href="./icons/icon-192.png"/>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
   --blue:#1565C0;--blue2:#1976D2;--blue3:#0D47A1;
   --green:#16a34a;--red:#dc2626;--orange:#ea580c;
-  --bg:#EEF2FF;--card:#fff;--text:#1e293b;--muted:#64748b;
-  --r:18px;--sh:0 4px 24px rgba(21,101,192,.13)
+  --bg:#EEF2FF;--card:#fff;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;
+  --r:16px;--sh:0 4px 20px rgba(21,101,192,.11)
 }
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
 
 /* ── HEADER ── */
-header{background:linear-gradient(135deg,var(--blue3),var(--blue2));color:#fff;padding:18px 20px 22px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:99;box-shadow:0 2px 16px rgba(0,0,0,.3)}
-.hicon{font-size:2rem;line-height:1}
-.htitle{font-size:1.2rem;font-weight:800;letter-spacing:-.4px}
-.hsub{font-size:.72rem;opacity:.8;margin-top:2px;display:flex;align-items:center;gap:5px}
-.dot{width:8px;height:8px;border-radius:50%;background:#94a3b8;flex-shrink:0;transition:background .4s}
+header{background:linear-gradient(135deg,var(--blue3),var(--blue2));color:#fff;padding:16px 18px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:99;box-shadow:0 2px 14px rgba(0,0,0,.28)}
+.hicon{font-size:1.9rem;line-height:1}
+.htitle{font-size:1.12rem;font-weight:800;letter-spacing:-.3px}
+.hsub{font-size:.72rem;opacity:.88;margin-top:2px;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#94a3b8;flex-shrink:0}
 .dot.ok{background:#4ade80;box-shadow:0 0 6px #4ade80}
 .dot.err{background:#f87171}
 
-/* ── MAIN ── */
-main{flex:1;padding:18px 16px 100px;max-width:480px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+/* ── LAYOUT ── */
+main{flex:1;padding:14px 14px 96px;max-width:520px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.label{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 
-/* ── CARD ── */
-.card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
-.label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:12px}
-
-/* ── STEPS BAR ── */
-.steps{display:flex;align-items:center;gap:0}
-.step{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative}
-.step:not(:last-child)::after{content:'';position:absolute;top:14px;left:calc(50% + 14px);width:calc(100% - 28px);height:2px;background:#e2e8f0}
-.step.done::after{background:var(--blue)}
-.step-num{width:28px;height:28px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:var(--muted);z-index:1;transition:all .3s}
-.step.active .step-num{background:var(--blue);color:#fff;box-shadow:0 0 0 4px rgba(21,101,192,.2)}
-.step.done .step-num{background:var(--green);color:#fff}
-.step-label{font-size:.62rem;color:var(--muted);font-weight:600;text-align:center}
-.step.active .step-label{color:var(--blue);font-weight:700}
-.step.done .step-label{color:var(--green)}
-
-/* ── CONNECT BUTTON ── */
-.connect-btn{width:100%;padding:16px;border:2.5px dashed #93c5fd;border-radius:14px;background:#f0f7ff;color:var(--blue);font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .2s}
-.connect-btn:active{transform:scale(.97)}
-.connect-btn.connected{background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-color:#86efac;color:var(--green)}
-.connect-btn:disabled{opacity:.5;cursor:not-allowed}
-
-/* ── PRINTER INFO ── */
-.printer-info{display:none;align-items:center;gap:12px;padding:12px 14px;background:#f0fdf4;border-radius:12px;border:1.5px solid #bbf7d0;margin-top:12px}
+/* ── CONNECT ── */
+.connect-btn{width:100%;padding:14px;border:2px dashed #93c5fd;border-radius:13px;background:#f0f7ff;color:var(--blue);font-size:.95rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s}
+.connect-btn:active{transform:scale(.98)}
+.connect-btn.connected{background:linear-gradient(135deg,#dcfce7,#bbf7d0);border:2px solid #86efac;color:var(--green)}
+.printer-info{display:none;align-items:center;gap:10px;padding:10px 12px;background:#f0fdf4;border-radius:12px;border:1.5px solid #bbf7d0;margin-top:10px}
 .printer-info.show{display:flex}
-.pi-icon{font-size:1.8rem}
-.pi-name{font-size:.88rem;font-weight:700;color:var(--green)}
-.pi-sub{font-size:.7rem;color:var(--muted);margin-top:2px}
-.disconnect{margin-left:auto;background:#fee2e2;border:none;color:var(--red);border-radius:8px;padding:5px 10px;font-size:.72rem;font-weight:700;cursor:pointer}
+.pi-icon{font-size:1.5rem}
+.pi-name{font-size:.85rem;font-weight:700;color:var(--green)}
+.pi-sub{font-size:.68rem;color:var(--muted);margin-top:2px}
+.disconnect{margin-left:auto;background:#fee2e2;border:none;color:var(--red);border-radius:8px;padding:6px 10px;font-size:.72rem;font-weight:700;cursor:pointer}
 
-/* ── FILE ZONE ── */
-.file-zone{border:2.5px dashed #93c5fd;border-radius:14px;padding:32px 16px;text-align:center;cursor:pointer;position:relative;background:#f8faff;transition:all .2s}
-.file-zone.has-file{border-color:#86efac;background:#f0fdf4}
+/* ── INPUT MODE TABS ── */
+.mode-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.mode-btn{padding:9px 4px;border:1.5px solid var(--border);border-radius:11px;background:#f8fafc;color:var(--muted);font-size:.7rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .15s}
+.mode-btn span.mi{font-size:1.15rem}
+.mode-btn.on{background:#eff6ff;border-color:var(--blue);color:var(--blue)}
+
+/* ── FILE DROP / PICKER ── */
+.file-zone{border:2px dashed #93c5fd;border-radius:13px;padding:24px 14px;text-align:center;cursor:pointer;position:relative;background:#f8faff}
 .file-zone input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.fz-icon{font-size:2.6rem;display:block;margin-bottom:8px}
-.fz-title{font-size:.95rem;font-weight:700;color:var(--blue)}
-.fz-sub{font-size:.72rem;color:var(--muted);margin-top:4px}
+.fz-icon{font-size:2.2rem;display:block;margin-bottom:6px}
+.fz-title{font-size:.9rem;font-weight:700;color:var(--blue)}
+.fz-sub{font-size:.7rem;color:var(--muted);margin-top:3px}
 
-/* ── FILE PREVIEW ── */
-.file-preview{display:none;align-items:center;gap:12px;padding:12px;background:#f8faff;border-radius:12px;border:1.5px solid #bae6fd;margin-top:12px}
-.file-preview.show{display:flex}
-.fp-icon{font-size:2rem;flex-shrink:0}
-.fp-info{flex:1;min-width:0}
-.fp-name{font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fp-size{font-size:.7rem;color:var(--muted);margin-top:2px}
-.fp-rm{background:#fee2e2;border:none;color:var(--red);width:28px;height:28px;border-radius:50%;font-size:.9rem;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+/* ── QUEUE ── */
+#queue-list{display:none;flex-direction:column;gap:8px;margin-top:10px}
+.q-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:11px;background:#f8fafc;border:1.5px solid var(--border);cursor:pointer}
+.q-item.active{border-color:var(--blue);background:#eff6ff}
+.q-icon{font-size:1.4rem;flex-shrink:0}
+.q-info{flex:1;min-width:0}
+.q-name{font-size:.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-meta{font-size:.68rem;color:var(--muted);margin-top:1px}
+.q-rm{background:#fee2e2;border:none;color:var(--red);width:26px;height:26px;border-radius:50%;font-size:.8rem;cursor:pointer;flex-shrink:0}
 
-/* ── SETTINGS ── */
-.settings-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sg label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);display:block;margin-bottom:5px}
-.sg select,.sg input{width:100%;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:.9rem;color:var(--text);background:white;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2394a3b8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
-.sg input{background-image:none}
+/* ── NOTE / ID CARD ── */
+textarea.note-box{width:100%;min-height:140px;padding:12px;border:1.5px solid var(--border);border-radius:12px;font-family:monospace;font-size:.86rem;resize:vertical;background:#fff;color:var(--text)}
+textarea.note-box:focus{outline:none;border-color:var(--blue)}
+.id-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.id-slot{border:2px dashed #93c5fd;border-radius:12px;padding:18px 8px;text-align:center;position:relative;background:#f8faff;font-size:.75rem;font-weight:700;color:var(--blue)}
+.id-slot input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+
+/* ── LIVE PREVIEW ── */
+#preview-card{display:none}
+.preview-stage{background:#cbd5e1;border-radius:12px;padding:14px;display:flex;justify-content:center;align-items:center;min-height:220px}
+#preview-canvas{max-width:100%;max-height:360px;height:auto;box-shadow:0 6px 20px rgba(0,0,0,.22);border-radius:3px;background:#fff}
+.pager{display:none;align-items:center;justify-content:center;gap:12px;margin-top:10px}
+.pg-btn{padding:6px 14px;border:1.5px solid var(--border);border-radius:9px;background:#f8fafc;color:var(--text);font-weight:700;font-size:.8rem;cursor:pointer}
+.pg-ind{font-size:.8rem;font-weight:700;color:var(--muted)}
+
+/* ── CONTROLS & SETTINGS ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sg label{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);display:block;margin-bottom:4px}
+.sg select,.sg input[type=number],.sg input[type=text]{width:100%;padding:9px 10px;border:1.5px solid var(--border);border-radius:10px;font-size:.85rem;color:var(--text);background:#fff}
+.sg input[type=range]{width:100%;accent-color:var(--blue)}
 .sg select:focus,.sg input:focus{outline:none;border-color:var(--blue)}
 
-/* ── PRINT BUTTON ── */
-.print-btn{width:100%;padding:17px;background:linear-gradient(135deg,var(--blue3),var(--blue2));color:#fff;border:none;border-radius:14px;font-size:1.1rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .2s;box-shadow:0 6px 20px rgba(21,101,192,.4);letter-spacing:.2px}
-.print-btn:active{transform:scale(.97)}
+.tool-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill-btn{padding:7px 12px;border:1.5px solid var(--border);border-radius:10px;background:#f8fafc;color:var(--text);font-size:.76rem;font-weight:700;cursor:pointer}
+.pill-btn:active{transform:scale(.96)}
+
+.adv-toggle{width:100%;padding:10px;margin-top:12px;border:none;border-radius:10px;background:#f1f5f9;color:var(--blue);font-size:.78rem;font-weight:700;cursor:pointer}
+#adv-settings{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border)}
+
+/* ── PRINT BUTTON & PROGRESS ── */
+.print-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--blue3),var(--blue2));color:#fff;border:none;border-radius:14px;font-size:1.05rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 6px 18px rgba(21,101,192,.35);margin-top:12px}
+.print-btn:active{transform:scale(.98)}
 .print-btn:disabled{background:#94a3b8;box-shadow:none;cursor:not-allowed}
-
-/* ── PROGRESS ── */
 .prog-wrap{display:none;margin-top:12px}
-.prog-label{font-size:.78rem;font-weight:600;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+.prog-label{font-size:.75rem;font-weight:700;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between}
 .prog-track{background:#e2e8f0;border-radius:100px;height:8px;overflow:hidden}
-.prog-bar{height:100%;background:linear-gradient(90deg,var(--blue),#60a5fa);border-radius:100px;width:0;transition:width .4s}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--blue),#60a5fa);border-radius:100px;width:0;transition:width .25s}
 
-/* ── STATUS CARD ── */
-.status-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+/* ── TOOLS / STATUS / HISTORY ── */
+.diag-box{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:10px;font-family:monospace;font-size:.75rem;min-height:86px;white-space:pre-wrap;word-break:break-word;margin-top:10px}
+.status-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
 .status-row:last-child{border:none}
-.sr-icon{font-size:1.2rem;width:28px;text-align:center}
-.sr-label{font-size:.8rem;font-weight:600;color:var(--muted);flex:1}
-.sr-val{font-size:.82rem;font-weight:700;color:var(--text)}
-.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:100px;font-size:.72rem;font-weight:700}
+.sr-icon{font-size:1.15rem;width:26px;text-align:center}
+.sr-label{font-size:.78rem;font-weight:600;color:var(--muted);flex:1}
+.sr-val{font-size:.8rem;font-weight:700}
+.badge{display:inline-flex;padding:3px 9px;border-radius:100px;font-size:.7rem;font-weight:700}
 .badge.ok{background:#dcfce7;color:var(--green)}
 .badge.err{background:#fee2e2;color:var(--red)}
 .badge.warn{background:#fef3c7;color:#92400e}
 
-/* ── TOAST ── */
-#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(120px);background:#1e293b;color:#fff;padding:13px 22px;border-radius:50px;font-size:.88rem;font-weight:600;max-width:88vw;text-align:center;transition:transform .35s cubic-bezier(.34,1.56,.64,1);z-index:999;box-shadow:0 8px 32px rgba(0,0,0,.35)}
-#toast.show{transform:translateX(-50%) translateY(0)}
-#toast.ok{background:#15803d}
-#toast.err{background:#b91c1c}
-#toast.warn{background:#b45309}
+.hist-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.hist-row:last-child{border:none}
+.hist-icon{font-size:1.25rem}
+.hist-info{flex:1;min-width:0}
+.hist-name{font-size:.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-meta{font-size:.68rem;color:var(--muted);margin-top:2px}
 
-/* ── SPINNER ── */
-.spin{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
+.how-step{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border)}
+.how-step:last-child{border:none}
+.hn{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ht{font-size:.82rem;line-height:1.5}
 
-/* ── TAB BAR ── */
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;z-index:98;box-shadow:0 -2px 12px rgba(0,0,0,.07)}
-.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;border:none;background:none;cursor:pointer;color:var(--muted);font-size:.6rem;font-weight:600;transition:color .2s}
-.tab .ti{font-size:1.3rem;line-height:1}
+/* ── BOTTOM NAV ── */
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;z-index:98;box-shadow:0 -2px 12px rgba(0,0,0,.06)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 7px;border:none;background:none;cursor:pointer;color:var(--muted);font-size:.62rem;font-weight:700}
+.tab .ti{font-size:1.22rem;line-height:1}
 .tab.on{color:var(--blue)}
 
-.page{display:none}.page.on{display:flex;flex-direction:column;gap:14px}
+.page{display:none}.page.on{display:flex;flex-direction:column;gap:12px}
 
-/* ── HELP ── */
-.how-step{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f1f5f9}
-.how-step:last-child{border:none}
-.hn{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-size:.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
-.ht{font-size:.86rem;line-height:1.5;color:var(--text)}
-.ht strong{color:var(--blue)}
-code{background:#f1f5f9;padding:2px 7px;border-radius:5px;font-size:.82rem;font-family:monospace}
+#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(120px);background:#1e293b;color:#fff;padding:12px 20px;border-radius:50px;font-size:.84rem;font-weight:600;max-width:88vw;text-align:center;transition:transform .3s cubic-bezier(.34,1.56,.64,1);z-index:999;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.ok{background:#15803d}#toast.err{background:#b91c1c}#toast.warn{background:#b45309}
+.spin{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 
 @media(prefers-color-scheme:dark){
-  :root{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#94a3b8}
-  .sg select,.sg input{background:#1e293b;color:#f1f5f9;border-color:#334155}
-  .file-zone{background:#1e293b;border-color:#334155}
-  .file-preview,.printer-info{background:#1e293b;border-color:#334155}
-  nav{background:#1e293b;border-color:#334155}
-  .step-num{background:#334155}
-  .connect-btn{background:#1e293b}
+  :root{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--border:#334155}
+  .sg select,.sg input,.note-box,.pg-btn,.pill-btn,.mode-btn,.q-item,.id-slot{background:#1e293b;color:#f1f5f9;border-color:#334155}
+  .mode-btn.on,.q-item.active{background:#172554;border-color:#60a5fa;color:#93c5fd}
+  .file-zone,.connect-btn,.adv-toggle{background:#1e293b}
+  .printer-info{background:#052e16;border-color:#166534}
+  .preview-stage{background:#020617}
+  nav{background:#1e293b}
 }
 </style>
 </head>
@@ -152,7 +162,7 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:5px;font-size:.82rem;font-
 <header>
   <div class="hicon">🖨️</div>
   <div>
-    <div class="htitle">Brother Print App</div>
+    <div class="htitle">Brother DCP-B7500D</div>
     <div class="hsub">
       <div class="dot" id="dot"></div>
       <span id="usb-status">Printer not connected</span>
@@ -162,69 +172,205 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:5px;font-size:.82rem;font-
 
 <main>
 
-  <!-- ══ PAGE: PRINT ══════════════════════════════════════ -->
+  <!-- ══ PAGE 1: PRINT ══════════════════════════════════════ -->
   <div class="page on" id="p-print">
 
-    <!-- Progress Steps -->
-    <div class="card" style="padding:16px 18px">
-      <div class="steps">
-        <div class="step active" id="step1">
-          <div class="step-num" id="s1n">1</div>
-          <div class="step-label">Connect</div>
-        </div>
-        <div class="step" id="step2">
-          <div class="step-num" id="s2n">2</div>
-          <div class="step-label">File</div>
-        </div>
-        <div class="step" id="step3">
-          <div class="step-num" id="s3n">3</div>
-          <div class="step-label">Print</div>
-        </div>
+    <!-- Connection Card -->
+    <div class="card">
+      <div class="label">
+        <span>1. Printer Connection</span>
+        <button class="pill-btn" style="padding:4px 9px;font-size:.66rem" onclick="connectUSB(true)">All USB Devices</button>
       </div>
-    </div>
-
-    <!-- Step 1: Connect Printer -->
-    <div class="card" id="card-connect">
-      <div class="label">Step 1 — Connect Printer</div>
-      <button class="connect-btn" id="connect-btn" onclick="connectUSB()">
-        🔌 Connect via USB OTG
+      <button class="connect-btn" id="connect-btn" onclick="connectUSB(false)">
+        🔌 Connect Brother via USB OTG
       </button>
       <div class="printer-info" id="printer-info">
         <div class="pi-icon">🖨️</div>
         <div>
           <div class="pi-name" id="pi-name">Brother DCP-B7500D</div>
-          <div class="pi-sub" id="pi-sub">USB connected • Ready</div>
+          <div class="pi-sub" id="pi-sub">Ready</div>
         </div>
         <button class="disconnect" onclick="disconnectUSB()">✕</button>
       </div>
     </div>
 
-    <!-- Step 2: Select File -->
-    <div class="card" id="card-file">
-      <div class="label">Step 2 — Select File</div>
-      <div class="file-zone" id="fzone">
-        <input type="file" id="file-input" accept=".pdf,.jpg,.jpeg,.png,.bmp,.gif,.tiff,.tif,.txt"/>
-        <span class="fz-icon">📂</span>
-        <div class="fz-title">Tap to pick a file</div>
-        <div class="fz-sub">PDF · Photos (JPG/PNG) · Text</div>
+    <!-- Input Source Card -->
+    <div class="card">
+      <div class="label">
+        <span>2. Choose Content</span>
+        <button class="pill-btn" style="padding:4px 9px;font-size:.66rem" onclick="clearQueue()">Clear</button>
       </div>
-      <div class="file-preview" id="fp">
-        <div class="fp-icon" id="fp-icon">📄</div>
-        <div class="fp-info">
-          <div class="fp-name" id="fp-name">—</div>
-          <div class="fp-size" id="fp-size">—</div>
+
+      <div class="mode-bar">
+        <button class="mode-btn on" onclick="setInputMode('file',this)"><span class="mi">📂</span>Files</button>
+        <button class="mode-btn" onclick="setInputMode('camera',this)"><span class="mi">📷</span>Scan</button>
+        <button class="mode-btn" onclick="setInputMode('note',this)"><span class="mi">📝</span>Note</button>
+        <button class="mode-btn" onclick="setInputMode('idcard',this)"><span class="mi">🆔</span>ID Card</button>
+      </div>
+
+      <!-- Mode: Files (multi-file queue) -->
+      <div id="mode-file">
+        <div class="file-zone">
+          <input type="file" id="file-input" multiple accept=".pdf,.jpg,.jpeg,.png,.bmp,.gif,.webp,.tif,.tiff,.txt,.md,.csv,.log,.json"/>
+          <span class="fz-icon">📂</span>
+          <div class="fz-title">Tap to pick files (single or multiple)</div>
+          <div class="fz-sub">PDF · Photos (JPG/PNG/WebP) · Text / CSV</div>
         </div>
-        <button class="fp-rm" onclick="clearFile()">✕</button>
+        <div id="queue-list"></div>
+      </div>
+
+      <!-- Mode: Camera Document Scanner -->
+      <div id="mode-camera" style="display:none">
+        <div class="file-zone">
+          <input type="file" id="camera-input" accept="image/*" capture="environment"/>
+          <span class="fz-icon">📷</span>
+          <div class="fz-title">Tap to open Camera Scanner</div>
+          <div class="fz-sub">Auto-applies crisp B&W Document Scan filter</div>
+        </div>
+      </div>
+
+      <!-- Mode: Quick Note -->
+      <div id="mode-note" style="display:none">
+        <textarea class="note-box" id="note-text" placeholder="Type or paste text to print directly…"></textarea>
+      </div>
+
+      <!-- Mode: ID Card Front + Back on 1 Page -->
+      <div id="mode-idcard" style="display:none">
+        <div class="id-grid">
+          <div class="id-slot">
+            <input type="file" id="id-front-input" accept="image/*"/>
+            🪪<br/><span id="id-front-label">Tap for Front Side</span>
+          </div>
+          <div class="id-slot">
+            <input type="file" id="id-back-input" accept="image/*"/>
+            🪪<br/><span id="id-back-label">Tap for Back Side</span>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Step 3: Settings + Print -->
+    <!-- Live Preview & Adjustments -->
+    <div class="card" id="preview-card">
+      <div class="label">
+        <span>3. Live Print Preview</span>
+        <button class="pill-btn" style="padding:4px 9px;font-size:.66rem" onclick="rotatePreview()">↻ Rotate 90°</button>
+      </div>
+
+      <div class="preview-stage">
+        <canvas id="preview-canvas"></canvas>
+      </div>
+
+      <div class="pager" id="preview-pager">
+        <button class="pg-btn" onclick="changePreviewPage(-1)">‹ Prev</button>
+        <span class="pg-ind" id="page-indicator">Page 1 / 1</span>
+        <button class="pg-btn" onclick="changePreviewPage(1)">Next ›</button>
+      </div>
+
+      <!-- PDF Page Range -->
+      <div id="pdf-range-box" style="display:none;margin-top:12px">
+        <div class="grid2">
+          <div class="sg">
+            <label>Page Range</label>
+            <select id="page-range-mode">
+              <option value="all">All Pages</option>
+              <option value="current">Current Page Only</option>
+              <option value="odd">Odd Pages Only</option>
+              <option value="even">Even Pages Only</option>
+              <option value="custom">Custom (e.g. 1-3, 5)</option>
+            </select>
+          </div>
+          <div class="sg">
+            <label>Pages Per Sheet</label>
+            <select id="nup">
+              <option value="1">1 Page / Sheet</option>
+              <option value="2">2 Pages / Sheet (2-up)</option>
+              <option value="4">4 Pages / Sheet (4-up)</option>
+            </select>
+          </div>
+        </div>
+        <div class="sg" style="margin-top:8px">
+          <input type="text" id="page-range-custom" placeholder="Enter pages e.g. 1-3, 5, 8" style="display:none"/>
+        </div>
+      </div>
+
+      <!-- Image / Scan Filters -->
+      <div id="image-tools-box" style="display:none;margin-top:12px">
+        <div class="grid2" style="margin-bottom:8px">
+          <div class="sg">
+            <label>Scan / Color Filter</label>
+            <select id="img-filter">
+              <option value="original">Original</option>
+              <option value="gray">Grayscale</option>
+              <option value="docbw">Document Scan (Crisp B&W)</option>
+            </select>
+          </div>
+          <div class="sg">
+            <label>Margins</label>
+            <select id="margin-mode">
+              <option value="normal">Normal</option>
+              <option value="none">Borderless (None)</option>
+              <option value="wide">Wide</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2" id="fit-row" style="margin-bottom:8px">
+          <div class="sg">
+            <label>Image Fit</label>
+            <select id="fit-mode">
+              <option value="fit">Fit Whole Image</option>
+              <option value="fill">Fill Page</option>
+            </select>
+          </div>
+          <div class="sg">
+            <label>Brightness</label>
+            <input type="range" id="img-bright" min="-80" max="80" value="0"/>
+          </div>
+        </div>
+        <div class="sg">
+          <label>Contrast</label>
+          <input type="range" id="img-contrast" min="-60" max="100" value="0"/>
+        </div>
+      </div>
+
+      <!-- Note Font Size -->
+      <div id="note-tools-box" style="display:none;margin-top:12px">
+        <div class="grid2">
+          <div class="sg">
+            <label>Font Size</label>
+            <select id="note-fontsize">
+              <option value="10">10 pt (Compact)</option>
+              <option value="12" selected>12 pt (Standard)</option>
+              <option value="14">14 pt (Medium)</option>
+              <option value="18">18 pt (Large)</option>
+              <option value="24">24 pt (Heading)</option>
+            </select>
+          </div>
+          <div class="sg">
+            <label>Margins</label>
+            <select id="note-margin-sync" onchange="$('margin-mode').value=this.value;renderPreview()">
+              <option value="normal">Normal</option>
+              <option value="wide">Wide</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Print Settings & Action -->
     <div class="card">
-      <div class="label">Step 3 — Print Settings</div>
-      <div class="settings-row" style="margin-bottom:12px">
+      <div class="label">4. Print Settings</div>
+      <div class="grid2">
         <div class="sg">
           <label>Copies</label>
           <input type="number" id="copies" value="1" min="1" max="99"/>
+        </div>
+        <div class="sg">
+          <label>2-Sided (Duplex)</label>
+          <select id="duplex">
+            <option value="off">Off (1-Sided)</option>
+            <option value="long">2-Sided (Long Edge / Book)</option>
+            <option value="short">2-Sided (Short Edge / Pad)</option>
+          </select>
         </div>
         <div class="sg">
           <label>Orientation</label>
@@ -234,51 +380,134 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:5px;font-size:.82rem;font-
           </select>
         </div>
         <div class="sg">
-          <label>Paper</label>
+          <label>Paper Size</label>
           <select id="paper">
             <option value="A4">A4</option>
             <option value="Letter">Letter</option>
-            <option value="A5">A5</option>
             <option value="Legal">Legal</option>
+            <option value="A5">A5</option>
+            <option value="B5">B5</option>
+            <option value="Executive">Executive</option>
           </select>
         </div>
-        <div class="sg">
-          <label>Quality</label>
-          <select id="quality">
-            <option value="normal">Normal</option>
-            <option value="fine">Fine (600dpi)</option>
-            <option value="draft">Draft (fast)</option>
-          </select>
+      </div>
+
+      <button class="adv-toggle" id="adv-toggle" onclick="toggleAdvanced()">▾ Show Advanced Brother Settings</button>
+
+      <div id="adv-settings">
+        <div class="grid2">
+          <div class="sg">
+            <label>Print Quality</label>
+            <select id="quality">
+              <option value="draft">Draft (300 dpi)</option>
+              <option value="normal" selected>Normal (600 dpi)</option>
+              <option value="fine">Fine (HQ 1200 dpi)</option>
+            </select>
+          </div>
+          <div class="sg">
+            <label>Toner Save (Eco)</label>
+            <select id="eco-mode">
+              <option value="off">Off</option>
+              <option value="on">On (Saves Toner)</option>
+            </select>
+          </div>
+          <div class="sg">
+            <label>Paper Tray</label>
+            <select id="tray">
+              <option value="AUTO">Auto Select</option>
+              <option value="TRAY1">Tray 1 (250-Sheet)</option>
+              <option value="MANUAL">Manual Feed Slot</option>
+            </select>
+          </div>
+          <div class="sg">
+            <label>Paper Type</label>
+            <select id="media">
+              <option value="PLAIN">Plain Paper</option>
+              <option value="THIN">Thin Paper</option>
+              <option value="THICK">Thick Paper</option>
+              <option value="RECYCLED">Recycled</option>
+              <option value="BOND">Bond</option>
+              <option value="ENVELOPE">Envelope</option>
+            </select>
+          </div>
+          <div class="sg">
+            <label>Print Density</label>
+            <select id="density">
+              <option value="-4">Lighter (-4)</option>
+              <option value="-2">Light (-2)</option>
+              <option value="0" selected>Normal (0)</option>
+              <option value="2">Dark (+2)</option>
+              <option value="4">Darker (+4)</option>
+            </select>
+          </div>
+          <div class="sg">
+            <label>Collate Copies</label>
+            <select id="collate">
+              <option value="on">On (1,2,3 · 1,2,3)</option>
+              <option value="off">Off (1,1 · 2,2 · 3,3)</option>
+            </select>
+          </div>
+          <div class="sg" style="grid-column:1/-1">
+            <label>Print Engine</label>
+            <select id="engine-mode">
+              <option value="auto">Auto (Smart PDF / Native)</option>
+              <option value="pcl5">PCL5 Raster (1-bit Laser Dithered — Universal)</option>
+              <option value="pdf">Force PDF 1.4 Wrapper</option>
+              <option value="rawtext">Raw PCL Text (Fastest for Notes)</option>
+            </select>
+          </div>
         </div>
       </div>
 
       <div class="prog-wrap" id="prog-wrap">
         <div class="prog-label">
-          <span id="prog-text">Processing…</span>
+          <span id="prog-text">Preparing…</span>
           <span id="prog-pct">0%</span>
         </div>
         <div class="prog-track"><div class="prog-bar" id="prog-bar"></div></div>
       </div>
 
       <button class="print-btn" id="print-btn" onclick="doPrint()" disabled>
-        <span>🖨️</span><span id="print-label">Connect printer first</span>
+        <span>🔌</span><span>Connect Printer First</span>
       </button>
     </div>
 
   </div>
 
-  <!-- ══ PAGE: STATUS ══════════════════════════════════════ -->
+  <!-- ══ PAGE 2: TOOLS & DIAGNOSTICS ══════════════════════ -->
+  <div class="page" id="p-tools">
+    <div class="card">
+      <div class="label">Printer Quick Actions</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="print-btn" style="margin-top:0" onclick="printTestPage()">🧪 Print Diagnostic Test Page</button>
+        <button class="print-btn" style="margin-top:0;background:linear-gradient(135deg,#b45309,#d97706)" onclick="resetPrinter()">🔄 Cancel Stuck Job / Reset Printer</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">USB PJL Diagnostics (Read Printer Info)</div>
+      <div class="tool-pills">
+        <button class="pill-btn" onclick="queryPrinterPjl('@PJL INFO ID')">Model ID</button>
+        <button class="pill-btn" onclick="queryPrinterPjl('@PJL INFO STATUS')">Live Status</button>
+        <button class="pill-btn" onclick="queryPrinterPjl('@PJL INFO PAGECOUNT')">Page Count</button>
+        <button class="pill-btn" onclick="queryPrinterPjl('@PJL INFO VARIABLES')">Settings</button>
+      </div>
+      <div class="diag-box" id="diag-output">Connect your printer via USB OTG and tap any button above to query the printer hardware directly.</div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 3: STATUS & HISTORY ═══════════════════════════ -->
   <div class="page" id="p-status">
     <div class="card">
-      <div class="label">USB Printer Status</div>
+      <div class="label">Hardware & App Status</div>
       <div class="status-row">
         <div class="sr-icon">🖨️</div>
-        <div class="sr-label">Printer</div>
-        <div class="sr-val"><span class="badge" id="st-printer">Not Connected</span></div>
+        <div class="sr-label">USB Printer</div>
+        <div class="sr-val"><span class="badge err" id="st-printer">Not Connected</span></div>
       </div>
       <div class="status-row">
         <div class="sr-icon">🔌</div>
-        <div class="sr-label">Interface</div>
+        <div class="sr-label">Endpoints</div>
         <div class="sr-val" id="st-iface">—</div>
       </div>
       <div class="status-row">
@@ -292,513 +521,57 @@ code{background:#f1f5f9;padding:2px 7px;border-radius:5px;font-size:.82rem;font-
         <div class="sr-val" id="st-pid">—</div>
       </div>
       <div class="status-row">
-        <div class="sr-icon">📦</div>
-        <div class="sr-label">WebUSB</div>
+        <div class="sr-icon">🌐</div>
+        <div class="sr-label">WebUSB API</div>
         <div class="sr-val"><span class="badge" id="st-webusb">Checking…</span></div>
       </div>
+      <div class="status-row">
+        <div class="sr-icon">📴</div>
+        <div class="sr-label">Offline Cache</div>
+        <div class="sr-val"><span class="badge warn" id="st-offline">Checking…</span></div>
+      </div>
     </div>
 
     <div class="card">
-      <div class="label">Print History</div>
+      <div class="label">
+        <span>Print History</span>
+        <button class="pill-btn" style="padding:4px 9px;font-size:.66rem" onclick="clearHistory()">Clear</button>
+      </div>
       <div id="history"><div style="text-align:center;color:var(--muted);font-size:.85rem;padding:8px 0">No prints yet</div></div>
     </div>
-
-    <button class="print-btn" onclick="connectUSB()" style="background:linear-gradient(135deg,#374151,#4b5563)">
-      🔌 Connect Printer
-    </button>
   </div>
 
-  <!-- ══ PAGE: HELP ════════════════════════════════════════ -->
+  <!-- ══ PAGE 4: HELP ═══════════════════════════════════════ -->
   <div class="page" id="p-help">
     <div class="card">
-      <div class="label">How to Print</div>
-      <div class="how-step">
-        <div class="hn">1</div>
-        <div class="ht">Plug your <strong>OTG adapter</strong> into your phone, then connect the <strong>USB cable</strong> from the Brother printer.</div>
-      </div>
-      <div class="how-step">
-        <div class="hn">2</div>
-        <div class="ht">Go to the <strong>Print tab</strong>, tap <strong>"Connect via USB OTG"</strong> and select the Brother printer from the popup.</div>
-      </div>
-      <div class="how-step">
-        <div class="hn">3</div>
-        <div class="ht">Tap <strong>📂 Select File</strong> — pick a PDF, photo, or text file from your phone.</div>
-      </div>
-      <div class="how-step">
-        <div class="hn">4</div>
-        <div class="ht">Choose your settings (copies, orientation, paper size), then tap <strong>🖨️ Print</strong>. Done!</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="label">Supported Files</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.85rem">
-        <div>📋 PDF</div><div>🖼️ JPEG / PNG</div>
-        <div>🖼️ BMP / GIF</div><div>📄 Plain Text (.txt)</div>
-      </div>
+      <div class="label">How to Print (No Laptop Needed)</div>
+      <div class="how-step"><div class="hn">1</div><div class="ht">Plug your <strong>USB OTG adapter</strong> into your Android phone and connect the printer's USB cable.</div></div>
+      <div class="how-step"><div class="hn">2</div><div class="ht">Tap <strong>Connect Brother via USB OTG</strong> and pick your printer in the Chrome prompt.</div></div>
+      <div class="how-step"><div class="hn">3</div><div class="ht">Pick <strong>Files</strong> (even multiple!), <strong>Scan</strong> a document with your camera, type a <strong>Note</strong>, or align an <strong>ID Card</strong>.</div></div>
+      <div class="how-step"><div class="hn">4</div><div class="ht">Verify the <strong>Live Preview</strong>, choose Duplex/Copies/Toner Save, and tap <strong>Print</strong>.</div></div>
     </div>
 
     <div class="card">
       <div class="label">Troubleshooting</div>
-      <div style="font-size:.82rem;line-height:1.7;color:var(--muted);display:flex;flex-direction:column;gap:8px">
-        <div>❓ <strong>No printer in list?</strong> — Unplug and replug the OTG cable, then try again.</div>
-        <div>❓ <strong>Permission denied?</strong> — Go to phone Settings → Apps → Chrome → Permissions → enable USB.</div>
-        <div>❓ <strong>Print is garbled?</strong> — Use PDF or plain text for best results.</div>
-        <div>❓ <strong>Connection drops?</strong> — Keep the phone screen on while printing.</div>
-        <div>❓ <strong>Device busy / Access denied?</strong> — Turn off Android's built-in "Default Print Service" in Settings so Chrome can claim the USB printer.</div>
-      </div>
-    </div>
-
-    <div class="card" style="background:#eff6ff;border:1.5px solid #bfdbfe">
-      <div class="label" style="color:var(--blue)">📱 Install as App</div>
-      <div style="font-size:.85rem;line-height:1.6;color:var(--blue3)">
-        In Chrome, tap <strong>⋮ menu → Add to Home Screen</strong> to install this as a native-feeling app on your phone!
+      <div style="font-size:.8rem;line-height:1.65;color:var(--muted);display:flex;flex-direction:column;gap:8px">
+        <div>❓ <strong>Device Busy / Claim Interface Failed?</strong> — Go to Android Settings → Connected devices → Printing → turn off <strong>Default Print Service</strong> so Chrome can claim the USB printer.</div>
+        <div>❓ <strong>PDF prints blank or garbled?</strong> — Open <strong>Advanced Settings</strong> and change <strong>Print Engine</strong> to <strong>PCL5 Raster (Universal)</strong>.</div>
+        <div>❓ <strong>Printer not listed?</strong> — Enable <strong>OTG Connection</strong> in Android Settings (some OnePlus/Oppo/Realme phones turn OTG off automatically after 10 min of idle).</div>
+        <div>❓ <strong>Use Offline:</strong> — Open Chrome's <strong>⋮ menu → Add to Home screen</strong>. After opening once, it works without internet.</div>
       </div>
     </div>
   </div>
 
 </main>
 
-<!-- Tab Bar -->
 <nav>
-  <button class="tab on" id="tab-print" onclick="showPage('print',this)"><span class="ti">🖨️</span>Print</button>
-  <button class="tab" id="tab-status" onclick="showPage('status',this)"><span class="ti">📊</span>Status</button>
-  <button class="tab" id="tab-help" onclick="showPage('help',this)"><span class="ti">❓</span>Help</button>
+  <button class="tab on" onclick="showPage('print',this)"><span class="ti">🖨️</span>Print</button>
+  <button class="tab" onclick="showPage('tools',this)"><span class="ti">🧰</span>Tools</button>
+  <button class="tab" onclick="showPage('status',this)"><span class="ti">📊</span>Status</button>
+  <button class="tab" onclick="showPage('help',this)"><span class="ti">❓</span>Help</button>
 </nav>
 
 <div id="toast"></div>
-
-<script>
-// ═══════════════════════════════════════════════
-//  STATE
-// ═══════════════════════════════════════════════
-let usbDevice   = null;
-let usbInterface = null;
-let epOut       = null;
-let selectedFile = null;
-const history   = [];
-
-// Brother DCP-B7500D IDs (pre-filter for quick connect)
-const BROTHER_VID = 0x04F9;
-const BROTHER_PID = 0x041B;
-
-// ═══════════════════════════════════════════════
-//  NAVIGATION
-// ═══════════════════════════════════════════════
-function showPage(name, btn) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
-  document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
-  document.getElementById('p-' + name).classList.add('on');
-  btn.classList.add('on');
-  if (name === 'status') updateStatusPage();
-}
-
-// ═══════════════════════════════════════════════
-//  WEBUSB — CONNECT
-// ═══════════════════════════════════════════════
-async function connectUSB() {
-  if (!navigator.usb) {
-    toast('❌ WebUSB not supported. Use Chrome browser.', 'err');
-    return;
-  }
-  try {
-    // Try to find the Brother printer first, fall back to any printer
-    let filters = [{ vendorId: BROTHER_VID }];
-    try {
-      usbDevice = await navigator.usb.requestDevice({ filters });
-    } catch {
-      // If no Brother found, show all USB devices
-      usbDevice = await navigator.usb.requestDevice({ filters: [] });
-    }
-
-    await usbDevice.open();
-    if (usbDevice.configuration === null) {
-      await usbDevice.selectConfiguration(1);
-    }
-
-    // Find printer interface (class 7 = printer)
-    let ifaceNum = 0;
-    for (const iface of usbDevice.configuration.interfaces) {
-      for (const alt of iface.alternates) {
-        if (alt.interfaceClass === 7) { ifaceNum = iface.interfaceNumber; break; }
-      }
-    }
-
-    await usbDevice.claimInterface(ifaceNum);
-    usbInterface = ifaceNum;
-
-    // Find bulk OUT endpoint
-    const iface = usbDevice.configuration.interfaces[ifaceNum];
-    for (const alt of iface.alternates) {
-      for (const ep of alt.endpoints) {
-        if (ep.direction === 'out' && ep.type === 'bulk') {
-          epOut = ep.endpointNumber;
-          break;
-        }
-      }
-    }
-
-    onConnected();
-    toast('✅ Printer connected!', 'ok');
-  } catch (err) {
-    if (err.name !== 'NotFoundError') {
-      toast('❌ ' + err.message, 'err');
-      console.error(err);
-    }
-  }
-}
-
-function onConnected() {
-  const name = usbDevice.productName || `Brother DCP-B7500D`;
-  document.getElementById('pi-name').textContent = name;
-  document.getElementById('pi-sub').textContent =
-    `VID: 0x${usbDevice.vendorId.toString(16).toUpperCase()} · PID: 0x${usbDevice.productId.toString(16).toUpperCase()} · Ready`;
-  document.getElementById('printer-info').classList.add('show');
-  document.getElementById('connect-btn').textContent = '✅ Printer Connected';
-  document.getElementById('connect-btn').classList.add('connected');
-  document.getElementById('dot').className = 'dot ok';
-  document.getElementById('usb-status').textContent = name + ' connected';
-  setStep(2);
-  updatePrintBtn();
-}
-
-async function disconnectUSB() {
-  if (usbDevice) {
-    try { await usbDevice.close(); } catch {}
-    usbDevice = null; usbInterface = null; epOut = null;
-  }
-  document.getElementById('printer-info').classList.remove('show');
-  document.getElementById('connect-btn').textContent = '🔌 Connect via USB OTG';
-  document.getElementById('connect-btn').classList.remove('connected');
-  document.getElementById('dot').className = 'dot err';
-  document.getElementById('usb-status').textContent = 'Printer not connected';
-  setStep(1);
-  updatePrintBtn();
-  toast('Printer disconnected', '');
-}
-
-// ═══════════════════════════════════════════════
-//  FILE SELECTION
-// ═══════════════════════════════════════════════
-document.getElementById('file-input').addEventListener('change', e => {
-  handleFile(e.target.files[0]);
-});
-
-function handleFile(f) {
-  if (!f) return;
-  selectedFile = f;
-  document.getElementById('fp-icon').textContent = fileIcon(f.name);
-  document.getElementById('fp-name').textContent = f.name;
-  document.getElementById('fp-size').textContent = fmtSize(f.size);
-  document.getElementById('fp').classList.add('show');
-  document.getElementById('fzone').style.display = 'none';
-  if (usbDevice) setStep(3);
-  updatePrintBtn();
-}
-
-function clearFile() {
-  selectedFile = null;
-  document.getElementById('file-input').value = '';
-  document.getElementById('fp').classList.remove('show');
-  document.getElementById('fzone').style.display = '';
-  if (usbDevice) setStep(2); else setStep(1);
-  updatePrintBtn();
-}
-
-function fileIcon(n) {
-  const e = n.split('.').pop().toLowerCase();
-  return {pdf:'📋',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',gif:'🖼️',bmp:'🖼️',tiff:'🖼️',tif:'🖼️',txt:'📄'}[e] || '📄';
-}
-function fmtSize(b) {
-  if (b<1024) return b+'B';
-  if (b<1048576) return (b/1024).toFixed(1)+'KB';
-  return (b/1048576).toFixed(2)+'MB';
-}
-
-// ═══════════════════════════════════════════════
-//  PRINT ENGINE — PCL6 / RAW USB
-// ═══════════════════════════════════════════════
-async function doPrint() {
-  if (!usbDevice || !selectedFile) return;
-
-  const btn    = document.getElementById('print-btn');
-  const lbl    = document.getElementById('print-label');
-  const prog   = document.getElementById('prog-wrap');
-  const bar    = document.getElementById('prog-bar');
-  const ptxt   = document.getElementById('prog-text');
-  const ppct   = document.getElementById('prog-pct');
-
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spin"></span><span>Printing…</span>';
-  prog.style.display = 'block';
-  setProgress(bar, ppct, 5);
-  ptxt.textContent = 'Reading file…';
-
-  try {
-    const copies = parseInt(document.getElementById('copies').value) || 1;
-    const orient = document.getElementById('orient').value;
-    const paper  = document.getElementById('paper').value;
-    const quality= document.getElementById('quality').value;
-
-    const ext = selectedFile.name.split('.').pop().toLowerCase();
-    let printData;
-
-    setProgress(bar, ppct, 15);
-    ptxt.textContent = 'Preparing print data…';
-
-    if (ext === 'txt') {
-      printData = await buildPCLText(selectedFile, copies, orient, paper, quality);
-    } else if (['jpg','jpeg','png','gif','bmp','tiff','tif'].includes(ext)) {
-      printData = await buildPCLImage(selectedFile, copies, orient, paper, quality);
-    } else if (ext === 'pdf') {
-      printData = await buildPCLPDF(selectedFile, copies, orient, paper, quality);
-    } else {
-      throw new Error('Unsupported file type. Use PDF, image, or text file.');
-    }
-
-    setProgress(bar, ppct, 50);
-    ptxt.textContent = 'Sending to printer…';
-
-    // Send in chunks of 65535 bytes
-    const CHUNK = 65535;
-    let sent = 0;
-    while (sent < printData.byteLength) {
-      const chunk = printData.slice(sent, sent + CHUNK);
-      await usbDevice.transferOut(epOut, chunk);
-      sent += chunk.byteLength;
-      const pct = 50 + Math.round((sent / printData.byteLength) * 48);
-      setProgress(bar, ppct, pct);
-    }
-
-    setProgress(bar, ppct, 100);
-    ptxt.textContent = 'Sent! Printer is working…';
-
-    // Record history
-    history.unshift({ icon: fileIcon(selectedFile.name), name: selectedFile.name, time: new Date().toLocaleTimeString(), copies });
-
-    toast('✅ Sent to printer! ' + copies + (copies>1?' copies':' copy'), 'ok');
-    setTimeout(() => { clearFile(); prog.style.display='none'; }, 2500);
-
-  } catch (err) {
-    toast('❌ ' + err.message, 'err');
-    console.error(err);
-    prog.style.display = 'none';
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = '<span>🖨️</span><span id="print-label">Print</span>';
-    updatePrintBtn();
-  }
-}
-
-// ── PCL6 Text builder ─────────────────────────────────────────
-async function buildPCLText(file, copies, orient, paper, quality) {
-  const text = await file.text();
-  const pcl  = buildPCLHeader(copies, orient, paper, quality)
-             + text
-             + '\x0C'  // form feed
-             + '\x1BE'; // PCL reset
-  return new TextEncoder().encode(pcl).buffer;
-}
-
-// ── PCL6 Image builder ────────────────────────────────────────
-async function buildPCLImage(file, copies, orient, paper, quality) {
-  const imgDataURL = await fileToDataURL(file);
-  const imgBytes   = dataURLtoBytes(imgDataURL);
-
-  // For images we wrap in a simple PCL raster stream
-  // Most Brother PCL6 printers accept PJL + PCL5 raster
-  const header = buildPCLHeader(copies, orient, paper, quality);
-  const footer  = '\x1BE'; // reset
-
-  // Combine: PCL header + raw JPEG data as a passthrough (printer renders it)
-  // This works on Brother PCL6 printers which accept JPEG pass-through
-  const pjl = `\x1B%-12345X@PJL\n@PJL SET COPIES=${copies}\n@PJL SET ORIENTATION=${orient.toUpperCase()}\n@PJL ENTER LANGUAGE=PCL\n`;
-  const jpeg_pcl = `\x1B*r1A`; // start raster
-
-  const enc     = new TextEncoder();
-  const pjlBuf  = enc.encode(pjl);
-  const hdrBuf  = enc.encode(header);
-  const ftrBuf  = enc.encode(footer);
-
-  const total = new Uint8Array(hdrBuf.length + imgBytes.length + ftrBuf.length);
-  total.set(hdrBuf, 0);
-  total.set(imgBytes, hdrBuf.length);
-  total.set(ftrBuf, hdrBuf.length + imgBytes.length);
-  return total.buffer;
-}
-
-// ── PCL6 PDF builder ──────────────────────────────────────────
-async function buildPCLPDF(file, copies, orient, paper, quality) {
-  // Brother PCL6 printers (DCP-B7500D) can process PDFs natively via PJL
-  const pjl =
-    `\x1B%-12345X` +
-    `@PJL JOB NAME="${file.name}"\n` +
-    `@PJL SET COPIES=${copies}\n` +
-    `@PJL SET ORIENTATION=${orient.toUpperCase()}\n` +
-    `@PJL SET PAPER=${paper.toUpperCase()}\n` +
-    (quality==='fine'?'@PJL SET RESOLUTION=600\n':quality==='draft'?'@PJL SET RESOLUTION=300\n':'@PJL SET RESOLUTION=600\n') +
-    `@PJL ENTER LANGUAGE=PDF\n`;
-
-  const pjlEnd = `\x1B%-12345X@PJL EOJ\n\x1B%-12345X`;
-
-  const enc    = new TextEncoder();
-  const pjlBuf = enc.encode(pjl);
-  const endBuf = enc.encode(pjlEnd);
-  const pdfBuf = await file.arrayBuffer();
-
-  const out = new Uint8Array(pjlBuf.length + pdfBuf.byteLength + endBuf.length);
-  out.set(pjlBuf, 0);
-  out.set(new Uint8Array(pdfBuf), pjlBuf.length);
-  out.set(endBuf, pjlBuf.length + pdfBuf.byteLength);
-  return out.buffer;
-}
-
-// ── PCL Header ────────────────────────────────────────────────
-function buildPCLHeader(copies, orient, paper, quality) {
-  const paperCode = {A4:'26',Letter:'2',Legal:'3',A5:'25'}[paper] || '26';
-  const orientCode = orient === 'landscape' ? '1' : '0';
-  const dpi = quality==='fine'?'600':quality==='draft'?'300':'600';
-  return (
-    `\x1B%-12345X` +           // UEL
-    `@PJL JOB\n` +
-    `@PJL SET COPIES=${copies}\n` +
-    `@PJL SET RESOLUTION=${dpi}\n` +
-    `@PJL ENTER LANGUAGE=PCL\n` +
-    `\x1BE` +                  // PCL reset
-    `\x1B&l${orientCode}O` +   // orientation
-    `\x1B&l${paperCode}A` +    // paper size
-    `\x1B&l${copies}X` +       // copies
-    `\x1B(s0p12h10v0s0b3T`     // font (12pt Courier)
-  );
-}
-
-// ═══════════════════════════════════════════════
-//  HELPERS
-// ═══════════════════════════════════════════════
-function fileToDataURL(file) {
-  return new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => res(r.result);
-    r.onerror = rej;
-    r.readAsDataURL(file);
-  });
-}
-
-function dataURLtoBytes(dataURL) {
-  const b64 = dataURL.split(',')[1];
-  const bin = atob(b64);
-  const arr = new Uint8Array(bin.length);
-  for (let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
-  return arr;
-}
-
-function setProgress(bar, pct, val) {
-  bar.style.width = val + '%';
-  pct.textContent = val + '%';
-}
-
-function setStep(n) {
-  for (let i=1;i<=3;i++) {
-    const s = document.getElementById('step'+i);
-    const num = document.getElementById('s'+i+'n');
-    s.classList.remove('active','done');
-    num.textContent = i < n ? '✓' : i;
-    if (i < n) s.classList.add('done');
-    else if (i === n) s.classList.add('active');
-  }
-}
-
-function updatePrintBtn() {
-  const btn = document.getElementById('print-btn');
-  const lbl = document.getElementById('print-label');
-  if (!usbDevice) {
-    btn.disabled=true; btn.innerHTML='<span>🔌</span><span>Connect printer first</span>';
-  } else if (!selectedFile) {
-    btn.disabled=true; btn.innerHTML='<span>📂</span><span>Select a file first</span>';
-  } else {
-    btn.disabled=false;
-    const n=selectedFile.name;
-    btn.innerHTML=`<span>🖨️</span><span>Print "${n.length>22?n.slice(0,19)+'…':n}"</span>`;
-  }
-}
-
-// ── Toast ─────────────────────────────────────
-let _tt;
-function toast(msg, type='') {
-  const el = document.getElementById('toast');
-  el.textContent = msg; el.className = 'show ' + type;
-  clearTimeout(_tt);
-  _tt = setTimeout(() => el.className='', 3500);
-}
-
-// ── Status page ───────────────────────────────
-function updateStatusPage() {
-  const wu = document.getElementById('st-webusb');
-  if (navigator.usb) { wu.textContent='Supported ✓'; wu.className='badge ok'; }
-  else               { wu.textContent='Not Supported ✗'; wu.className='badge err'; }
-
-  const sp = document.getElementById('st-printer');
-  if (usbDevice) {
-    sp.textContent='Connected ✓'; sp.className='badge ok';
-    document.getElementById('st-vid').textContent = '0x'+usbDevice.vendorId.toString(16).toUpperCase();
-    document.getElementById('st-pid').textContent = '0x'+usbDevice.productId.toString(16).toUpperCase();
-    document.getElementById('st-iface').textContent = 'Interface '+usbInterface+', EP '+epOut;
-  } else {
-    sp.textContent='Not Connected'; sp.className='badge err';
-    document.getElementById('st-vid').textContent='—';
-    document.getElementById('st-pid').textContent='—';
-    document.getElementById('st-iface').textContent='—';
-  }
-
-  const hl = document.getElementById('history');
-  if (history.length===0) {
-    hl.innerHTML='<div style="text-align:center;color:var(--muted);font-size:.85rem;padding:8px 0">No prints yet</div>';
-  } else {
-    hl.innerHTML = history.slice(0,15).map(h=>`
-      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f1f5f9">
-        <div style="font-size:1.3rem">${h.icon}</div>
-        <div style="flex:1;min-width:0">
-          <div style="font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h.name}</div>
-          <div style="font-size:.7rem;color:var(--muted)">${h.copies} copy · ${h.time}</div>
-        </div>
-      </div>`).join('');
-  }
-}
-
-// ── Auto-reconnect previously paired devices ──
-navigator.usb?.getDevices().then(devices => {
-  const brother = devices.find(d => d.vendorId === BROTHER_VID);
-  if (brother) {
-    usbDevice = brother;
-    usbDevice.open().then(async () => {
-      if (usbDevice.configuration===null) await usbDevice.selectConfiguration(1);
-      let ifaceNum=0;
-      for (const iface of usbDevice.configuration.interfaces) {
-        for (const alt of iface.alternates) {
-          if (alt.interfaceClass===7) { ifaceNum=iface.interfaceNumber; break; }
-        }
-      }
-      try {
-        await usbDevice.claimInterface(ifaceNum);
-        usbInterface=ifaceNum;
-        const iface=usbDevice.configuration.interfaces[ifaceNum];
-        for (const alt of iface.alternates)
-          for (const ep of alt.endpoints)
-            if (ep.direction==='out'&&ep.type==='bulk') epOut=ep.endpointNumber;
-        onConnected();
-        toast('🔌 Printer auto-reconnected!','ok');
-      } catch {}
-    }).catch(()=>{usbDevice=null;});
-  }
-});
-
-// Init
-updatePrintBtn();
-
-// Register Service Worker for offline use
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
-}
-</script>
+<script src="./app.js"></script>
 </body>
 </html>
