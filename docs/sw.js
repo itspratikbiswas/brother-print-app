@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brother-print-v2';
+const CACHE_NAME = 'brother-print-v3';
 const ASSETS = [
   './',
   './index.html',

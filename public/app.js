@@ -120,37 +120,54 @@ function toggleAdvanced() {
 // ═══════════════════════════════════════════════════════════════════
 //  WEBUSB CONNECTION
 // ═══════════════════════════════════════════════════════════════════
+function showUsbAlert(html) {
+  const el = $('usb-diag-alert');
+  if (!el) return;
+  if (!html) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.innerHTML = html;
+  el.style.display = 'block';
+}
+
 async function connectUSB(showAll = false) {
+  showUsbAlert(null);
+
   if (!navigator.usb) {
-    toast('❌ WebUSB requires Chrome on Android or Desktop.', 'err');
+    const msg = '❌ <strong>WebUSB is not available in this browser.</strong><br/>Please open this URL directly in <strong>Google Chrome</strong> (not Samsung Internet, Mi Browser, or an in-app browser).';
+    showUsbAlert(msg);
+    toast('❌ Open in Google Chrome for USB printing.', 'err');
     return;
   }
 
   try {
-    let device = null;
-    if (showAll) {
-      device = await navigator.usb.requestDevice({ filters: [] });
-    } else {
-      try {
-        device = await navigator.usb.requestDevice({ filters: [{ vendorId: BROTHER_VID }] });
-      } catch (e) {
-        if (e.name === 'NotFoundError') {
-          // User cancelled or no Brother VID matched — fallback to any USB printer class (7)
-          try {
-            device = await navigator.usb.requestDevice({ filters: [{ classCode: 7 }] });
-          } catch {
-            return;
-          }
-        } else {
-          throw e;
-        }
-      }
-    }
-
+    const filters = showAll ? [] : [{ vendorId: BROTHER_VID }];
+    const device = await navigator.usb.requestDevice({ filters });
     await openUsbDevice(device);
+    showUsbAlert(null);
     toast('✅ Printer connected!', 'ok');
   } catch (err) {
-    if (err.name !== 'NotFoundError') {
+    if (err.name === 'NotFoundError') {
+      if (!showAll) {
+        showUsbAlert(
+          '<strong>No Brother printer selected / found.</strong><br/>' +
+          '1️⃣ Tap <strong>"All USB Devices"</strong> above right to check if any USB device appears.<br/>' +
+          '2️⃣ On Oppo / Realme / OnePlus / Vivo / Xiaomi: go to <strong>Settings → Additional Settings → OTG Connection</strong> and turn it <strong>ON</strong>.<br/>' +
+          '3️⃣ Ensure the printer is <strong>powered ON</strong> (not asleep) and your USB-B cable + OTG adapter are firmly connected.'
+        );
+      } else {
+        showUsbAlert(
+          '<strong>No USB devices detected by your phone.</strong><br/>' +
+          '• Turn ON <strong>OTG Connection</strong> in Android Settings.<br/>' +
+          '• Check your OTG adapter & printer USB cable (some adapters are charge-only or loose).'
+        );
+      }
+      toast('⚠️ No printer detected — see checklist', 'warn');
+    } else {
+      const detail = escapeHtml(`${err.name}: ${err.message}`);
+      let hint = '';
+      if (/claim|access|busy|network|security/i.test(err.name + ' ' + err.message)) {
+        hint = '<br/>💡 <strong>Fix:</strong> Android\'s built-in Print Service may have locked the printer. Go to <strong>Android Settings → Connected devices → Printing</strong> and turn OFF <strong>Default Print Service</strong>, then replug OTG.';
+      }
+      showUsbAlert(`<strong>Connection failed:</strong> ${detail}${hint}`);
       toast('❌ ' + err.message, 'err');
     }
   }
